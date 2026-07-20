@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <h1>Notes</h1>
+        <button id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
+          <span class="icon-sun">☀️</span>
+          <span class="icon-moon">🌙</span>
+        </button>
+      </div>
+      <button id="new-note" class="btn btn-primary">+ New Note</button>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search notes..." aria-label="Search notes">
+      </div>
+      <div class="tags-section">
+        <h3>Tags</h3>
+        <div id="tags-list"></div>
+      </div>
+      <div id="notes-list"></div>
+    </aside>
+    <main id="main">
+      <div class="main-header">
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+        <button id="delete-note" class="btn btn-danger" style="display:none;">Delete</button>
+      </div>
+      <div id="editor-container">
+        <input type="text" id="note-title" placeholder="Note title..." aria-label="Note title">
+        <div id="toolbar"></div>
+        <div id="editor"></div>
+        <div id="editor-footer">
+          <div id="save-status"></div>
+          <div id="note-tags"></div>
+          <div id="tag-input-container">
+            <input type="text" id="tag-input" placeholder="Add tag..." aria-label="Add tag">
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="sidebar-backdrop"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

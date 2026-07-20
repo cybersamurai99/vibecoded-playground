@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeCode Notes - Modern Note App</title>
+    <!-- Load CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- ES Module Imports for TipTap Editor (Must be loaded before app.js) -->
+    <script type="module" src="https://esm.sh/@tiptap/core@2.6.6"></script>
+    <script type="module" src="https://esm.sh/@tiptap/starter-kit@2.6.6"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <header class="sidebar-header">
+                <h1>📝 Notes</h1>
+                <button id="toggle-sidebar" class="hamburger-btn">&#9776;</button>
+            </header>
+
+            <!-- Filter/Search Controls -->
+            <div class="filter-controls">
+                <input type="text" id="search-input" placeholder="Search notes...">
+                <div id="tag-filters" class="tag-container">
+                    <button class="tag-item active" data-filter="all">All Notes</button>
+                    <!-- Tag buttons will be injected here by app.js -->
+                </div>
+            </div>
+
+            <!-- Note List Area (Populated by JS) -->
+            <div id="note-list">
+                <!-- Example Note Item Structure (Dynamically populated) -->
+                <article class="note-preview" data-id="123">
+                    <h3 class="note-title">Example Title</h3>
+                    <p class="note-preview-text">This is a plain text preview...</p>
+                    <div class="note-meta">
+                        <span class="note-timestamp">5m ago</span>
+                        <div class="tags-badges">
+                            <span class="tag-badge tag-badge-js">JS</span>
+                            <span class="tag-badge tag-badge-todo">TODO</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Create New Note Button -->
+            <button id="new-note-btn" class="action-button primary-action">+ New Note</button>
+
+        </aside>
+
+        <!-- Editor/Main Content Area -->
+        <main id="editor-container">
+            <header class="editor-header">
+                <input type="text" id="note-title" placeholder="Untitled note title">
+                <button id="save-btn" class="action-button secondary-action">Save</button>
+                <span id="save-status" class="status indicator saved">Saved</span>
+            </header>
+
+            <!-- TipTap Editor Instance will be initialized here -->
+            <div id="editor-content" contenteditable="true"></div>
+
+            <!-- Tags and Footer Controls -->
+            <footer id="note-footer">
+                <div id="tag-input-container">
+                    <input type="text" id="tag-input" placeholder="Add tags (comma separated)">
+                    <div id="current-tags" class="tag-badges">
+                        <!-- Dynamic tag buttons here -->
+                    </div>
+                </div>
+                <button id="delete-note-btn" class="action-button danger-action" style="display:none;">Delete Note</button>
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Load our main application script using type=module for ES module compatibility -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>

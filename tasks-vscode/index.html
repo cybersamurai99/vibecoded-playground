@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeCheck</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="hero-panel">
+      <div>
+        <p class="label">VibeCheck</p>
+        <h1>Task manager with attitude.</h1>
+        <p class="tagline">Floating bubbles, panic toggle, shred mode, and enough neon to fry your productivity.</p>
+      </div>
+      <div class="vibe-control">
+        <span class="vibe-label">Productive Blue</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="vibeToggle" />
+          <span class="slider"></span>
+        </label>
+        <span class="vibe-label panic">Panic Orange</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="input-panel">
+        <div class="input-group">
+          <input id="taskInput" type="text" placeholder="Drop your next threat... err, task." autocomplete="off" />
+          <button id="addTaskButton" class="neon-btn">Add Task</button>
+        </div>
+        <p class="hint">High Stress tasks glow red and shake. Shred finished tasks for digital confetti.</p>
+      </section>
+
+      <section id="taskArea" class="task-area" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
