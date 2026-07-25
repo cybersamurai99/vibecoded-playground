@@ -1,0 +1,9 @@
+services:
+  chat:
+    image: nginx:alpine
+    container_name: lm-studio-chat
+    ports:
+      - "3000:80"
+    volumes:
+      - .:/usr/share/nginx/html:ro
+    restart: unless-stopped
