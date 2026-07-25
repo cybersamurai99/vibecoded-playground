@@ -52,7 +52,10 @@ async function sendMessage(messages, onChunk, onError, onComplete) {
     messages: systemPrompt ? [{ role: 'system', content: systemPrompt }, ...trimmed] : trimmed,
     temperature: state.settings.temperature,
     max_tokens: state.settings.maxTokens,
-    stream: true
+    stream: true,
+    thinking: { type: 'disabled' },
+    enable_thinking: false,
+    reasoning_effort: 'none'
   };
 
   let fullContent = '';
