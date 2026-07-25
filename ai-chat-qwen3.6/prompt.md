@@ -65,6 +65,7 @@ ai-chat-qwen3.6/
 - **Heartbeat:** Background connection check every 30s
 - **Chat Request:** `POST {base}/chat/completions` with `stream: true`
 - **Streaming:** Buffered parser using `TextDecoderStream` and `ReadableStreamDefaultReader`
+- **Think/reasoning:** must be disabled
 - **Abort:** `AbortController` for "Stop" generation
 
 ### Security
@@ -80,14 +81,7 @@ ai-chat-qwen3.6/
 ## Development
 
 ### Prerequisites
-- Docker and Docker Compose
 - LM Studio running with OpenAI-compatible API enabled
-
-### Running with Docker
-```bash
-docker-compose up --build
-```
-The app will be available at `http://localhost:3000`.
 
 ### Configuration
 - Open settings modal (gear icon in header)
