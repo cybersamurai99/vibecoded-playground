@@ -1,0 +1,15 @@
+services:
+  journal:
+    build: .
+    ports:
+      - "3030:3000"
+    environment:
+      - APP_PASSWORD=changeme
+      - PORT=3000
+      - DB_PATH=/app/data/journal.db
+    volumes:
+      - journal-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  journal-data:

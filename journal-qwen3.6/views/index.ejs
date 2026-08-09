@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>Journal</h2>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search entries...">
+      </div>
+
+      <div class="filter-controls">
+        <button id="tagsBtn" class="btn-icon" title="Filter by tags">Tags</button>
+        <div class="toggle-container">
+          <span class="toggle-label">Journal</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="dreamToggle">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label">Dreams</span>
+        </div>
+      </div>
+
+      <div class="tags-filter-panel" id="tagsFilterPanel" style="display:none;">
+        <div class="tags-filter-header">
+          <span>Filter by tags</span>
+          <button id="closeTagsFilter" class="btn-close">&times;</button>
+        </div>
+        <div id="tagsFilterList" class="tags-filter-list"></div>
+        <button id="applyTagsFilter" class="btn-primary btn-small">Apply</button>
+      </div>
+
+      <div class="active-filters" id="activeFilters" style="display:none;">
+        <span class="filters-label">Active filters:</span>
+        <div id="activeFilterTags" class="active-filter-tags"></div>
+        <button id="clearFilters" class="btn-text">Clear</button>
+      </div>
+
+      <div class="entry-list" id="entryList"></div>
+    </aside>
+
+    <main class="editor-pane" id="editorPane">
+      <div class="empty-state" id="emptyState">
+        <button id="newEntryBtn" class="btn-primary btn-large">Add New Entry</button>
+      </div>
+
+      <div class="editor" id="editor" style="display:none;">
+        <div class="editor-header">
+          <button id="closeEditorBtn" class="btn-close" title="Close editor">&times;</button>
+          <input type="text" id="titleInput" class="title-input" placeholder="Title (optional)">
+          <span id="dateTimeDisplay" class="datetime-display"></span>
+          <div class="editor-controls">
+            <div class="toggle-container">
+              <span class="toggle-label">Journal</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="entryTypeToggle">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="toggle-label">Dream</span>
+            </div>
+            <button id="saveBtn" class="btn-save" title="Save">
+              <span class="save-icon">&#10003;</span>
+            </button>
+            <button id="deleteBtn" class="btn-delete" title="Delete entry">
+              <span class="delete-icon">&#128465;</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-content">
+          <textarea id="contentArea" placeholder="Start writing... (use #hashtags for tags)"></textarea>
+          <span id="savedIndicator" class="saved-indicator">Saved</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
