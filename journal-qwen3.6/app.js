@@ -3,28 +3,37 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
-const authMiddleware = require('./middleware/auth');
+const createAuthMiddleware = require('./middleware/auth');
 const apiRoutes = require('./routes/api');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Normalize SUBPATH: ensure leading slash, no trailing slash, or empty string
+const rawSubpath = (process.env.SUBPATH || '').trim();
+const subpath = rawSubpath
+  ? (rawSubpath.startsWith('/') ? rawSubpath : '/' + rawSubpath).replace(/\/+$/, '')
+  : '';
+
+const authMiddleware = createAuthMiddleware(subpath);
+
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.locals.subpath = subpath;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(subpath || '/', express.static(path.join(__dirname, 'public')));
 
-app.get('/login', (req, res) => {
+app.get((subpath || '/') + '/login', (req, res) => {
   if (req.cookies.authenticated === 'true') {
-    return res.redirect('/');
+    return res.redirect(subpath || '/');
   }
   res.render('login', { error: null });
 });
 
-app.post('/login', (req, res) => {
+app.post((subpath || '/') + '/login', (req, res) => {
   const { password } = req.body;
   const appPassword = process.env.APP_PASSWORD;
 
@@ -38,18 +47,18 @@ app.post('/login', (req, res) => {
       maxAge: 365 * 24 * 60 * 60 * 1000,
       sameSite: 'lax',
     });
-    return res.redirect('/');
+    return res.redirect(subpath || '/');
   }
 
   res.render('login', { error: 'Incorrect password.' });
 });
 
-app.get('/', authMiddleware, (req, res) => {
+app.get(subpath || '/', authMiddleware, (req, res) => {
   res.render('index');
 });
 
-app.use('/api', authMiddleware, apiRoutes);
+app.use((subpath || '/') + '/api', authMiddleware, apiRoutes);
 
 app.listen(PORT, () => {
-  console.log(`Journal app running on port ${PORT}`);
+  console.log(`Journal app running on port ${PORT}${subpath ? ` at ${subpath}` : ''}`);
 });

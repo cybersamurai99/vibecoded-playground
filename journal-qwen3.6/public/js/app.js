@@ -8,6 +8,9 @@
   let dreamFilter = false;
   let searchQuery = '';
 
+  // API base path (from EJS template)
+  const apiBase = typeof SUBPATH !== 'undefined' ? SUBPATH : '';
+
   // DOM elements
   const sidebar = document.getElementById('sidebar');
   const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -153,7 +156,7 @@
 
   async function loadAllTags() {
     try {
-      const res = await fetch('/api/tags');
+      const res = await fetch(apiBase + '/api/tags');
       allTags = await res.json();
     } catch (e) {
       console.error('Failed to load tags', e);
@@ -174,7 +177,7 @@
     if (activeTagFilters.length > 0) params.set('tags', JSON.stringify(activeTagFilters));
 
     try {
-      const res = await fetch(`/api/entries?${params}`);
+      const res = await fetch(apiBase + `/api/entries?${params}`);
       const entries = await res.json();
       renderEntryList(entries);
     } catch (e) {
@@ -237,7 +240,7 @@
 
   async function loadEntry(id) {
     try {
-      const res = await fetch(`/api/entries/${id}`);
+      const res = await fetch(apiBase + `/api/entries/${id}`);
       const entry = await res.json();
       openEditor(entry);
     } catch (e) {
@@ -354,13 +357,13 @@
     try {
       let res;
       if (currentEntry.id) {
-        res = await fetch(`/api/entries/${currentEntry.id}`, {
+        res = await fetch(apiBase + `/api/entries/${currentEntry.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
       } else {
-        res = await fetch('/api/entries', {
+        res = await fetch(apiBase + '/api/entries', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -398,7 +401,7 @@
     if (!confirmed) return;
 
     try {
-      await fetch(`/api/entries/${currentEntry.id}`, { method: 'DELETE' });
+      await fetch(apiBase + `/api/entries/${currentEntry.id}`, { method: 'DELETE' });
       closeEditor();
       loadEntries();
     } catch (e) {
