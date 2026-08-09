@@ -594,6 +594,29 @@ body {
   z-index: 99;
 }
 
+/* Floating sidebar toggle (shown when sidebar is collapsed on mobile) */
+.mobile-menu-btn {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 8px;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 101;
+}
+
+.mobile-menu-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: var(--text-primary);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .sidebar {
@@ -617,8 +640,17 @@ body {
     display: flex;
   }
 
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .mobile-menu-btn.hidden {
+    display: none;
+  }
+
   .editor-header {
     flex-wrap: wrap;
+    padding-left: 56px;
   }
 
   .title-input {

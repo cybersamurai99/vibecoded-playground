@@ -11,6 +11,7 @@
   // DOM elements
   const sidebar = document.getElementById('sidebar');
   const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const searchInput = document.getElementById('searchInput');
   const tagsBtn = document.getElementById('tagsBtn');
   const dreamToggle = document.getElementById('dreamToggle');
@@ -37,7 +38,17 @@
   // Sidebar toggle
   hamburgerBtn.addEventListener('click', () => {
     sidebar.classList.toggle('collapsed');
+    updateMobileMenuBtn();
   });
+
+  mobileMenuBtn.addEventListener('click', () => {
+    sidebar.classList.remove('collapsed');
+    updateMobileMenuBtn();
+  });
+
+  function updateMobileMenuBtn() {
+    mobileMenuBtn.classList.toggle('hidden', !sidebar.classList.contains('collapsed'));
+  }
 
   // Tags filter panel
   tagsBtn.addEventListener('click', async () => {
@@ -271,6 +282,7 @@
     // On mobile, collapse sidebar
     if (window.innerWidth <= 768) {
       sidebar.classList.add('collapsed');
+      updateMobileMenuBtn();
     }
   }
 
@@ -400,10 +412,12 @@
   document.querySelector('.app-container').appendChild(overlay);
   overlay.addEventListener('click', () => {
     sidebar.classList.add('collapsed');
+    updateMobileMenuBtn();
   });
 
   // Initial sidebar state on mobile
   if (window.innerWidth <= 768) {
     sidebar.classList.add('collapsed');
   }
+  updateMobileMenuBtn();
 })();

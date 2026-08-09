@@ -30,7 +30,7 @@ const getEntries = ({ entry_type = null, tags = null, search = null } = {}) => {
   if (tags && tags.length > 0) {
     tags.forEach((tag) => {
       conditions.push("tags LIKE ?");
-      params.push(`%"${tag}%"`);
+      params.push(`%"${tag}"%`);
     });
   }
 
@@ -38,7 +38,7 @@ const getEntries = ({ entry_type = null, tags = null, search = null } = {}) => {
     if (search.startsWith('#')) {
       const tag = search.substring(1);
       conditions.push('tags LIKE ?');
-      params.push(`%"${tag}%"`);
+      params.push(`%"${tag}"%`);
     } else {
       const words = search.split(/\s+/).filter(Boolean);
       words.forEach((word) => {
