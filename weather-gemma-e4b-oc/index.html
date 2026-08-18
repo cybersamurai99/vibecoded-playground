@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .search-box {
+            margin-bottom: 24px;
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            margin-bottom: 20px;
+        }
+
+        .current-weather {
+            text-align: center;
+        }
+
+        .temp {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .forecast {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .forecast-item {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            margin-top: 20px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 200px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .loading, .error {
+            text-align: center;
+            padding: 40px;
+            font-weight: 500;
+        }
+
+        .error {
+            color: #ef4444;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .weather-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Weather Dashboard</h1>
+        <div class="search-box">
+            <input type="text" id="cityInput" placeholder="Enter city name..." spellcheck="false">
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <div id="loading" class="loading hidden">Loading weather data...</div>
+        <div id="error" class="error hidden"></div>
+
+        <div id="dashboard" class="hidden">
+            <div class="card current-weather">
+                <div id="cityName" style="font-size: 1.5rem; font-weight: bold;"></div>
+                <div class="weather-icon" id="weatherIcon">☀️</div>
+                <div class="temp" id="currentTemp">--°C</div>
+                <div id="currentDesc" style="color: var(--text-muted); text-transform: capitalize;"></div>
+                <div class="details">
+                    <div>Feels like: <span id="feelsLike">--</span>°C</div>
+                    <div>Wind: <span id="windSpeed">--</span> km/h</div>
+                    <div>Humidity: <span id="humidity">--</span>%</div>
+                    <div>Condition: <span id="conditionType">--</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>7-Day Forecast</h3>
+                <div class="forecast" id="forecastRow"></div>
+            </div>
+
+            <div class="card">
+                <h3>24-Hour Temperature Forecast</h3>
+                <div class="chart-container">
+                    <canvas id="tempChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cityInput = document.getElementById('cityInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const dashboard = document.getElementById('dashboard');
+        
+        const cityName = document.getElementById('cityName');
+        const currentTemp = document.getElementById('currentTemp');
+        const currentDesc = document.getElementById('currentDesc');
+        const feelsLike = document.getElementById('feelsLike');
+        const windSpeed = document.getElementById('windSpeed');
+        const humidity = document.getElementById('humidity');
+        const conditionType = document.getElementById('conditionType');
+        const weatherIcon = document.getElementById('weatherIcon');
+        const forecastRow = document.getElementById('forecastRow');
+        const tempChart = document.getElementById('tempChart');
+
+        const weatherIcons = {
+            "Rain": "🌧️",
+            "Snow": "❄️",
+            "Cloudy": "☁️",
+            "Partly Cloudy": "⛅",
+            "Clear Sky": "☀️",
+            "Fog": "🌫️",
+            "Thunderstorm": "⛈️"
+        };
+
+        searchBtn.addEventListener('click', () => {
+            const city = cityInput.value.trim();
+            if (city) fetchWeather(city);
+        });
+
+        cityInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const city = cityInput.value.trim();
+                if (city) fetchWeather(city);
+            }
+        });
+
+        async function fetchWeather(city) {
+            loading.classList.remove('hidden');
+            error.classList.add('hidden');
+            dashboard.classList.add('hidden');
+
+            try {
+                // 1. Geocoding
+                const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+                const geoData = await geoRes.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    throw new Error("City not found. Please try again.");
+                }
+
+                const { latitude, longitude, name, country } = geoData.results[0];
+                const location = `${name}, ${country}`;
+
+                // 2. Fetch Weather
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,feels_like_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise_time,sunset_time&hourly=temperature_2m&timezone=auto`);
+                const weatherData = await weatherRes.json();
+
+                updateUI(location, weatherData);
+            } catch (err) {
+                error.textContent = err.message;
+                error.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function updateUI(location, data) {
+            dashboard.classList.remove('hidden');
+            cityName.textContent = location;
+
+            const current = data.current;
+            currentTemp.textContent = Math.round(current.temperature_2m) + "°C";
+            feelsLike.textContent = Math.round(current.feels_like_2m);
+            windSpeed.textContent = current.wind_speed_10m;
+            humidity.textContent = current.relative_humidity_2m;
+            
+            const weatherCode = current.weather_code;
+            const weatherDesc = getWeatherDescription(weatherCode);
+            conditionType.textContent = weatherDesc;
+            weatherIcon.textContent = weatherIcons[weatherDesc] || "🌡️";
+            currentDesc.textContent = weatherDesc;
+
+            // Forecast
+            forecastRow.innerHTML = '';
+            const daily = data.daily;
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(daily.time[i]);
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                const fDesc = getWeatherDescription(daily.weather_code[i]);
+                
+                const item = document.createElement('div');
+                item.className = 'forecast-item';
+                item.innerHTML = `
+                    <div style="font-weight:bold">${dayName}</div>
+                    <div>${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</div>
+                    <div style="font-size:0.7rem">${fDesc}</div>
+                `;
+                forecastRow.appendChild(item);
+            }
+
+            // Chart
+            drawChart(data.hourly.temperature_2m);
+        }
+
+        function getWeatherDescription(code) {
+            const codes = {
+                0: "Clear Sky",
+                1: "Mainly Clear",
+                2: "Partly Cloudy",
+                3: "Cloudy",
+                45: "Fog",
+                48: "Fog",
+                51: "Drizzle",
+                53: "Drizzle",
+                55: "Rain",
+                56: "Rain",
+                61: "Slight Rain",
+                63: "шение Rain",
+                65: "Heavy Rain",
+                71: "Snow Flakes",
+                73: "Snow Flakes",
+                75: "Snow Flakes",
+                77: "Snow Flakes",
+                80: "Rain Showers",
+                81: "Rain Showers",
+                82: "Rain Showers",
+                83: "Rain Showers",
+                84: "Rain Showers",
+                85: "Rain Showers",
+                86: "Rain Showers",
+                87: "Rain Showers",
+                88: "Rain Showers",
+                95: "Thunderstorm",
+                96: "Thunderstorm",
+                99: "Thunderstorm"
+            };
+            return codes[code] || "Cloudy";
+        }
+
+        function drawChart(temps) {
+            const ctx = tempChart.getContext('2d');
+            const width = tempChart.offsetWidth;
+            const height = tempChart.offsetHeight;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            const padding = 30;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+
+            const minTemp = Math.min(...temps);
+            const maxTemp = Math.max(...temps);
+            const tempRange = maxTemp - minTemp || 1;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+
+            for (let i = 0; i < temps.length; i++) {
+                const x = padding + (i * (chartWidth / (temps.length - 1)));
+                const y = (height - padding) - ((temps[i] - minTemp) / tempRange * chartHeight);
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Labels
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+            
+            // X Axis
+            for (let i = 0; i < temps.length; i += 4) {
+                const x = padding + (i * (chartWidth / (temps.length - 1)));
+                ctx.fillText(`+${i}h`, x, height - 5);
+            }
+
+            // Y Axis (Min/Max)
+            ctx.fillText(`${Math.round(minTemp)}°C`, 5, padding + (height - padding) - ((minTemp - minTemp) / tempRange * chartHeight));
+            ctx.fillText(`${Math.round(maxTemp)}°C`, 5, padding + (height - padding) - ((maxTemp - minTemp) / tempRange * chartHeight));
+        }
+    </script>
+</body>
+</html>

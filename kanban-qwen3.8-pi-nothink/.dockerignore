@@ -1,0 +1,9 @@
+# Build context hygiene
+.git
+.gitignore
+*.log
+node_modules
+npm-debug.log*
+docker-compose.override.yaml
+.env
+.DS_Store

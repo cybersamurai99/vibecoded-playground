@@ -1,0 +1,7 @@
+services:
+  kanban:
+    build: .
+    container_name: flowboard
+    ports:
+      - "8082:80"
+    restart: unless-stopped

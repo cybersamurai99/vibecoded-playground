@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Board</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="app-header">
+    <h1>Kanban Board</h1>
+    <div class="header-controls">
+      <div class="search-filter-bar">
+        <input type="text" id="search-input" placeholder="Search cards..." aria-label="Search cards">
+        <select id="filter-label" aria-label="Filter by label">
+          <option value="">All Labels</option>
+        </select>
+        <select id="filter-assignee" aria-label="Filter by assignee">
+          <option value="">All Assignees</option>
+        </select>
+      </div>
+      <button id="archive-btn" class="icon-btn" aria-label="View archive" title="Archive">📦</button>
+      <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main id="board-container">
+    <div id="board" class="board"></div>
+    <div id="empty-state" class="empty-state hidden">
+      <p>No cards match your filters.</p>
+    </div>
+  </main>
+
+  <div id="card-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h2 id="modal-title">Edit Card</h2>
+      <form id="card-form">
+        <div class="form-group">
+          <label for="card-title-input">Title <span class="required">*</span></label>
+          <input type="text" id="card-title-input" required>
+        </div>
+        <div class="form-group">
+          <label for="card-desc-input">Description</label>
+          <textarea id="card-desc-input" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="card-assignee-input">Assignee</label>
+          <input type="text" id="card-assignee-input">
+        </div>
+        <div class="form-group">
+          <label>Labels</label>
+          <div id="label-selector" class="label-selector"></div>
+        </div>
+        <input type="hidden" id="card-id-input">
+        <input type="hidden" id="card-column-id-input">
+        <div class="form-actions">
+          <button type="button" id="card-archive-btn" class="btn btn-warning hidden">Archive</button>
+          <button type="button" id="card-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="card-save-btn" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="archive-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h2>Archive</h2>
+      <div id="archive-list"></div>
+      <div id="archive-empty" class="empty-state hidden">
+        <p>Archive is empty.</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="archive-close-btn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="column-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <h2 id="column-modal-title">Add Column</h2>
+      <form id="column-form">
+        <div class="form-group">
+          <label for="column-name-input">Column Name <span class="required">*</span></label>
+          <input type="text" id="column-name-input" required>
+        </div>
+        <input type="hidden" id="column-edit-id-input">
+        <div class="form-actions">
+          <button type="button" id="column-delete-btn" class="btn btn-warning hidden">Delete Column</button>
+          <button type="button" id="column-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="column-save-btn" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button id="add-column-btn" class="fab" aria-label="Add column" title="Add column">+</button>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/archive.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

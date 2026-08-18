@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FlowBoard is a lightweight Kanban board for managing tasks with columns, labels, filters, and archive support."
+    />
+    <title>FlowBoard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="light">
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark">F</div>
+          <div>
+            <p class="eyebrow">Personal planning</p>
+            <h1>FlowBoard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="theme-toggle" class="secondary-btn" type="button" aria-label="Toggle color theme">
+            <span class="theme-icon" aria-hidden="true">🌙</span>
+            <span class="theme-text">Dark</span>
+          </button>
+          <button id="add-column-btn" class="primary-btn" type="button">+ Add column</button>
+        </div>
+      </header>
+
+      <section class="toolbar" aria-label="Board controls">
+        <label class="search-field" for="search-input">
+          <span class="sr-only">Search cards</span>
+          <input id="search-input" type="search" placeholder="Search cards..." />
+        </label>
+
+        <label class="filter-field" for="label-filter">
+          <span>Label</span>
+          <select id="label-filter">
+            <option value="all">All labels</option>
+          </select>
+        </label>
+
+        <label class="filter-field" for="assignee-filter">
+          <span>Assignee</span>
+          <select id="assignee-filter">
+            <option value="all">All assignees</option>
+          </select>
+        </label>
+
+        <button id="archive-toggle-btn" class="ghost-btn" type="button">Archive</button>
+      </section>
+
+      <main class="main-layout">
+        <section id="board" class="board" aria-live="polite"></section>
+
+        <aside id="archive-panel" class="archive-panel hidden" aria-label="Archive panel">
+          <div class="archive-header">
+            <div>
+              <p class="eyebrow">Soft-deleted items</p>
+              <h2>Archive</h2>
+            </div>
+            <button id="close-archive-btn" class="ghost-btn" type="button">Close</button>
+          </div>
+          <div id="archive-list" class="archive-list"></div>
+        </aside>
+      </main>
+    </div>
+
+    <div id="modal-root"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
