@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanban Board</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Kanban</h1>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="Search cards by title or description…" autocomplete="off" />
+      </div>
+
+      <div class="filter-menu" id="label-filter-menu">
+        <button class="btn filter-toggle" id="label-filter-toggle" type="button" aria-haspopup="true">
+          Labels<span class="filter-count" id="label-filter-count" hidden></span>
+        </button>
+        <div class="menu-panel" id="label-filter-panel" hidden>
+          <div class="menu-panel-title">Filter by label</div>
+          <div id="label-filter-list"></div>
+          <button class="btn menu-clear" type="button" data-action="clear-label-filter">Clear</button>
+        </div>
+      </div>
+
+      <div class="filter-menu" id="assignee-filter-menu">
+        <button class="btn filter-toggle" id="assignee-filter-toggle" type="button" aria-haspopup="true">
+          Assignee<span class="filter-count" id="assignee-filter-count" hidden></span>
+        </button>
+        <div class="menu-panel" id="assignee-filter-panel" hidden>
+          <div class="menu-panel-title">Filter by assignee</div>
+          <div id="assignee-filter-list"></div>
+          <button class="btn menu-clear" type="button" data-action="clear-assignee-filter">Clear</button>
+        </div>
+      </div>
+
+      <button class="btn" id="archive-toggle" type="button">Archive</button>
+      <button class="btn icon-btn" id="theme-toggle" type="button" title="Toggle dark / light mode" aria-label="Toggle theme"></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="board-view" class="board-wrap">
+      <div id="board" class="board" aria-label="Kanban board"></div>
+    </section>
+
+    <section id="archive-view" class="archive-wrap" hidden>
+      <div class="archive-header">
+        <h2>Archive</h2>
+        <p class="hint">Archived cards and columns can be restored or permanently deleted.</p>
+      </div>
+      <div id="archive-content"></div>
+    </section>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <div id="modal-root"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
