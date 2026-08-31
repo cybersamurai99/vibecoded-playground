@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      margin: 0;
+      padding: 1rem;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.2);
+    }
+
+    .row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .row button {
+      flex-shrink: 0;
+    }
+
+    button {
+      padding: 0.6rem 1.2rem;
+      background: #4a90d9;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3a7bc8;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .notes-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .notes-list li {
+      background: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      border: 1px solid #e0e0e0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty {
+      color: #888;
+      text-align: center;
+      padding: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Notes</h1>
+
+    <div class="row">
+      <textarea id="noteInput" placeholder="Write a note..."></textarea>
+    </div>
+    <div class="row">
+      <button id="saveBtn">Save Note</button>
+    </div>
+
+    <input type="text" id="searchInput" placeholder="Search notes...">
+
+    <ul class="notes-list" id="notesList"></ul>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'notes';
+
+    const noteInput = document.getElementById('noteInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const searchInput = document.getElementById('searchInput');
+    const notesList = document.getElementById('notesList');
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function renderNotes(filter = '') {
+      const notes = loadNotes();
+      const q = filter.toLowerCase();
+      const filtered = q
+        ? notes.filter(n => n.text.toLowerCase().includes(q))
+        : notes;
+
+      notesList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'empty';
+        li.textContent = q ? 'No matching notes' : 'No notes yet';
+        notesList.appendChild(li);
+        return;
+      }
+
+      for (const note of filtered) {
+        const li = document.createElement('li');
+        li.textContent = note.text;
+        notesList.appendChild(li);
+      }
+    }
+
+    saveBtn.addEventListener('click', () => {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      const notes = loadNotes();
+      notes.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2), text });
+      saveNotes(notes);
+      noteInput.value = '';
+      renderNotes(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', () => {
+      renderNotes(searchInput.value);
+    });
+
+    // Initial render
+    renderNotes();
+  </script>
+</body>
+</html>

@@ -1,5 +1,3 @@
-# ~/.pi/agent/models.json
-
 {
   "providers": {
     "lmstudio": {
