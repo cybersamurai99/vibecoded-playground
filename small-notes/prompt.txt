@@ -1,0 +1,25 @@
+Create a single self-contained HTML file: a minimal note-taking app that stores notes in browser localStorage.
+
+Requirements:
+- Layout:
+  - Mobile-friendly single-column layout.
+  - A text box for writing a note.
+  - A "Save Note" button.
+  - A search box that filters notes by substring match.
+  - A list showing all saved notes.
+
+- Behavior:
+  - Notes are stored in localStorage as an array of objects: { id, text }.
+  - "Save Note" appends a new note to the list.
+  - The search box filters notes live as the user types (case-insensitive).
+  - No tags, no categories, no editing, no deleting.
+  - On page load, read notes from localStorage and display them.
+  - If no notes exist, show a friendly "No notes yet" message.
+
+- Constraints:
+  - No external libraries, no CDN, no external assets.
+  - Only one HTML file containing HTML, CSS, and JavaScript.
+  - Output only the final HTML file and nothing else.
+
+Goal:
+Produce clean, readable code that small models can generate reliably.

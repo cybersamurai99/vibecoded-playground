@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Notes App</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --text-color: #333;
+            --background-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --border-radius: 8px;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--background-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        /* Note Input Area */
+        #note-input-area {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        #note-text {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+
+        #save-button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        #save-button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Search and Notes List */
+        #search-area {
+            margin-bottom: 20px;
+        }
+
+        #search-input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+        }
+
+        #notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .note-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            white-space: pre-wrap; /* Preserves formatting/line breaks */
+        }
+
+        .no-notes {
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            color: #888;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+            .container {
+                max-width: 100%;
+            }
+            #note-text, #search-input, #save-button {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Minimal Note Taker</h1>
+
+    <!-- Input Area -->
+    <section id="note-input-area">
+        <textarea id="note-text" placeholder="Write your new note here..."></textarea>
+        <button id="save-button">Save Note</button>
+    </section>
+
+    <!-- Search and List Area -->
+    <section>
+        <div id="search-area">
+            <input type="text" id="search-input" placeholder="Filter notes by searching...">
+        </div>
+        
+        <h2>Saved Notes</h2>
+        <div id="notes-list">
+            <!-- Notes will be injected here -->
+        </div>
+    </section>
+</div>
+
+<script>
+    const STORAGE_KEY = 'minimalNotes';
+    const noteTextarea = document.getElementById('note-text');
+    const saveButton = document.getElementById('save-button');
+    const searchInput = document.getElementById('search-input');
+    const notesListContainer = document.getElementById('notes-list');
+
+    /**
+     * Retrieves notes array from localStorage.
+     * @returns {Array<{id: string, text: string}>} Array of note objects.
+     */
+    function getNotes() {
+        try {
+            const storedData = localStorage.getItem(STORAGE_KEY);
+            return storedData ? JSON.parse(storedData) : [];
+        } catch (e) {
+            console.error("Error retrieving notes from local storage:", e);
+            return [];
+        }
+    }
+
+    /**
+     * Saves the provided array of notes to localStorage.
+     * @param {Array<{id: string, text: string}>} notes 
+     */
+    function saveNotes(notes) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        } catch (e) {
+            console.error("Error saving notes to local storage:", e);
+            alert("Could not save note. Local storage might be full or unavailable.");
+        }
+    }
+
+    /**
+     * Renders the list of notes based on the current filter.
+     * @param {Array<{id: string, text: string}>} notesToDisplay 
+     */
+    function renderNotes(notesToDisplay) {
+        notesListContainer.innerHTML = ''; // Clear previous notes
+
+        if (notesToDisplay.length === 0) {
+            const noNotesElement = document.createElement('div');
+            noNotesElement.className = 'no-notes';
+            noNotesElement.textContent = 'No notes found.';
+            notesListContainer.appendChild(noNotesElement);
+            return;
+        }
+
+        notesToDisplay.forEach(note => {
+            const card = document.createElement('div');
+            card.className = 'note-card';
+            // Use textContent to safely render the note text, preserving line breaks
+            card.textContent = note.text; 
+            notesListContainer.appendChild(card);
+        });
+    }
+
+    /**
+     * Filters and re-renders notes based on search input value.
+     */
+    function filterAndRender() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let allNotes = getNotes();
+        
+        if (!allNotes || allNotes.length === 0) {
+            renderNotes([]); // Show 'No notes' message
+            return;
+        }
+
+        const filteredNotes = allNotes.filter(note => 
+            note.text.toLowerCase().includes(searchTerm)
+        );
+        
+        renderNotes(filteredNotes);
+    }
+
+
+    /**
+     * Handles saving a new note when the button is clicked.
+     */
+    function saveNote() {
+        const text = noteTextarea.value.trim();
+
+        if (!text) {
+            alert("Please enter content before saving.");
+            return;
+        }
+
+        let notes = getNotes();
+        
+        // Simple ID generation (timestamp-based unique ID)
+        const newNote = { 
+            id: Date.now().toString(), 
+            text: text 
+        };
+        
+        notes.push(newNote);
+        saveNotes(notes);
+
+        // Clear the input area
+        noteTextarea.value = '';
+        
+        // Re-render the list (this automatically incorporates the new note)
+        filterAndRender();
+    }
+
+
+    /**
+     * Initialization function: sets up event listeners and displays initial notes.
+     */
+    function init() {
+        // 1. Event listener for saving a note
+        saveButton.addEventListener('click', saveNote);
+
+        // 2. Event listener for live search filtering (input event)
+        searchInput.addEventListener('input', filterAndRender);
+
+        // 3. Initial load: Render all notes on page load
+        filterAndRender(); 
+    }
+
+    // Run the application setup
+    init();
+
+</script>
+
+</body>
+</html>
