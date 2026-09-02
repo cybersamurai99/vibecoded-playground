@@ -1,0 +1,20 @@
+Build time report — fake desktop project
+=========================================
+
+Total elapsed time: 15 minutes 01 seconds (901494 ms)
+
+Start: 2026-09-02T19:00:18Z (epoch ns 1788375618872197098, when work began on fake-desktop.txt)
+End:   2026-09-02T19:15:20Z
+
+What this time covers:
+- Reading the spec (fake-desktop.txt)
+- Implementing all source files (index.html, css/style.css, 7 JS modules, README.md, AGENTS.md)
+- Serving with `python3 -m http.server 8000` and verifying in a real browser via the Playwright MCP service:
+  window open/close/minimize/restore, z-index stacking & focus, title-bar-only dragging,
+  taskbar activation + clock, keyboard routing (focused-window only), Notepad auto-save/load
+  persistence across reloads, Calculator arithmetic incl. divide-by-zero "Error" recovery,
+  desktop icon drag + position persistence, and 18-char title ellipsis.
+- Fixing two bugs found during browser verification:
+  1) title-bar mousedown stole focus from Notepad's textarea (added preventDefault),
+  2) DesktopIcons.clearSelection was called on the module instead of the created instance.
+- Stopping the HTTP server and cleaning up temporary verification artifacts.

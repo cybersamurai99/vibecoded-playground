@@ -1,0 +1,287 @@
+/* style.css — dark theme for the fake desktop */
+
+:root {
+  --taskbar-h: 44px;
+  --surface: #171c2e;
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #e9edf6;
+  --text-dim: #aab2c8;
+  --accent: #4c6fff;
+  --accent-2: #3b5bdb;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; overflow: hidden; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: #0a0e1c;
+}
+
+/* ---------- Desktop & wallpaper (CSS gradient only) ---------- */
+
+#desktop {
+  position: fixed;
+  inset: 0 0 var(--taskbar-h) 0;
+  overflow: hidden;
+  background:
+    radial-gradient(1100px 750px at 78% 12%, rgba(96, 74, 255, 0.28), transparent 60%),
+    radial-gradient(900px 650px at 12% 88%, rgba(0, 170, 255, 0.2), transparent 55%),
+    linear-gradient(135deg, #141a36 0%, #1c1140 48%, #0d2b4a 100%);
+}
+
+/* Layers are click-transparent; their children re-enable pointer events. */
+#icons-layer,
+#windows-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Desktop icons ---------- */
+
+.desktop-icon {
+  position: absolute;
+  width: 84px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  border-radius: 10px;
+  cursor: grab;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.desktop-icon:hover { background: rgba(255, 255, 255, 0.08); }
+
+.desktop-icon.selected {
+  background: rgba(96, 130, 255, 0.24);
+  outline: 1px solid rgba(122, 152, 255, 0.5);
+}
+
+.desktop-icon.dragging { cursor: grabbing; opacity: 0.85; }
+
+.icon-glyph {
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.icon-label {
+  font-size: 12.5px;
+  color: #f2f5fc;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Windows ---------- */
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.window.minimized { display: none; }
+
+.titlebar {
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  background: linear-gradient(180deg, #2b3252, #242a49);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Focused window gets a visibly distinct (accent) title bar. */
+.window.focused .titlebar {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+
+.window.dragging .titlebar { cursor: grabbing; }
+
+.title {
+  flex: 1;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tb-buttons { display: flex; gap: 6px; }
+
+.tb-btn {
+  width: 26px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tb-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.tb-btn:active { transform: translateY(1px); }
+.tb-btn.close:hover { background: #e5484d; }
+
+.window-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #141a30;
+}
+
+/* ---------- Taskbar ---------- */
+
+#taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: rgba(12, 16, 30, 0.88);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  z-index: 5000;
+}
+
+#taskbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.task-btn {
+  max-width: 180px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.task-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+.task-btn.active {
+  background: rgba(96, 130, 255, 0.3);
+  border-color: rgba(122, 152, 255, 0.55);
+}
+
+/* Minimized windows stay in the taskbar but look dimmed. */
+.task-btn.minimized { opacity: 0.5; }
+
+#clock {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  text-align: right;
+}
+
+/* ---------- Notepad app ---------- */
+
+.notepad-textarea {
+  flex: 1;
+  width: 100%;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  user-select: text;
+}
+
+.notepad-textarea::placeholder { color: var(--text-dim); }
+
+/* ---------- Calculator app ---------- */
+
+.calc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 12px;
+}
+
+.calc-display {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 14px;
+  background: #0d1226;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.calc-display.long { font-size: 17px; }
+
+.calc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.calc-btn {
+  border: none;
+  border-radius: 9px;
+  background: #262e50;
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.calc-btn:hover { background: #303a63; }
+.calc-btn:active { transform: translateY(1px); }
+
+.calc-btn.op { background: #2e3a6b; }
+.calc-btn.op:hover { background: #38457c; }
+
+.calc-btn.equals {
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  font-weight: 600;
+}
+.calc-btn.equals:hover { filter: brightness(1.1); }
+
+.calc-btn.clear { grid-column: span 3; background: #4b2f3e; }
+.calc-btn.clear:hover { background: #5c394b; }
+
+.calc-btn.zero { grid-column: span 2; }
