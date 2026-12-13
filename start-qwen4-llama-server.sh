@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-MODEL_DIR="${MODEL_DIR:-$HOME/.lmstudio/models/lmstudio-community/Qwen4-35B-A3B-GGUF}"
-MODEL="${MODEL:-$MODEL_DIR/Qwen4-35B-A3B-Q4_K_M.gguf}"
-MMPROJ="${MMPROJ:-$MODEL_DIR/mmproj-Qwen4-35B-A3B-BF16.gguf}"
+HF_MODEL="${HF_MODEL:-unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M}"
+MMPROJ="${MMPROJ:-$HOME/.lmstudio/models/lmstudio-community/Qwen4-35B-A3B-GGUF/mmproj-Qwen4-35B-A3B-BF16.gguf}"
 LLAMA_SERVER="${LLAMA_SERVER:-$(command -v llama-server || true)}"
 
 CTX_SIZE="${CTX_SIZE:-32768}"
@@ -19,13 +18,8 @@ if [[ -z "$LLAMA_SERVER" || ! -x "$LLAMA_SERVER" ]]; then
     exit 1
 fi
 
-if [[ ! -f "$MODEL" ]]; then
-    echo "error: model file not found: $MODEL" >&2
-    exit 1
-fi
-
 args=(
-    --model "$MODEL"
+    -hf "$HF_MODEL"
     --alias "$MODEL_ALIAS"
     --ctx-size "$CTX_SIZE"
     --n-gpu-layers "$NGL"
@@ -59,5 +53,5 @@ else
     args+=(--no-mmproj)
 fi
 
-echo "Starting Qwen4-35B-A3B on $HOST:$PORT with context size $CTX_SIZE"
+echo "Starting $HF_MODEL on $HOST:$PORT with context size $CTX_SIZE"
 exec "$LLAMA_SERVER" "${args[@]}"
