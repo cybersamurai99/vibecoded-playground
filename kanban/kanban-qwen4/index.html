@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanban Board</title>
+  <meta name="description" content="A local-first Kanban board for personal task management." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='14' fill='%234f46e5'/><rect x='20' y='22' width='18' height='56' rx='4' fill='white' opacity='.9'/><rect x='42' y='22' width='18' height='38' rx='4' fill='white' opacity='.7'/><rect x='64' y='22' width='18' height='26' rx='4' fill='white' opacity='.5'/></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__brand">
+      <h1>Kanban</h1>
+      <span class="app-header__subtitle">local-first task board</span>
+    </div>
+
+    <div class="app-header__controls">
+      <div class="search-box">
+        <span class="search-box__icon" aria-hidden="true">🔍</span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search cards…"
+          aria-label="Search cards by title or description"
+        />
+      </div>
+      <select id="filter-label" class="input input--select" aria-label="Filter by label">
+        <option value="">All labels</option>
+      </select>
+      <select id="filter-assignee" class="input input--select" aria-label="Filter by assignee">
+        <option value="">All assignees</option>
+      </select>
+      <button id="clear-filters" class="btn btn--ghost btn--small" hidden>
+        Clear filters
+      </button>
+    </div>
+
+    <div class="app-header__actions">
+      <button
+        id="theme-toggle"
+        class="icon-button icon-button--large"
+        aria-label="Switch to dark mode"
+        title="Switch to dark mode"
+      >🌙</button>
+      <button id="archive-button" class="btn btn--ghost">
+        <span aria-hidden="true">🗄️</span>
+        Archive
+        <span id="archive-count" class="badge" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-main">
+    <main id="board" class="board" aria-label="Kanban board"></main>
+  </div>
+
+  <div id="archive-backdrop" class="archive-backdrop" hidden></div>
+  <aside id="archive-panel" class="archive-panel" hidden aria-label="Archive">
+    <div class="archive-panel__header">
+      <h2>Archive</h2>
+      <button id="archive-close" class="icon-button" aria-label="Close archive" title="Close">✕</button>
+    </div>
+    <div id="archive-list" class="archive-panel__list"></div>
+  </aside>
+
+  <div id="modal-root"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

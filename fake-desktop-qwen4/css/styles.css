@@ -1,0 +1,388 @@
+/* ============================================================
+   Mini Desktop — single stylesheet
+   Dark theme, gradient wallpaper, styled windows/taskbar.
+   ============================================================ */
+
+:root {
+  --taskbar-h: 48px;
+  --bg: #0f1220;
+  --panel: #1c2136;
+  --panel-2: #262c48;
+  --text: #e8eaf6;
+  --text-dim: #9aa1b9;
+  --accent: #6c8cff;
+  --accent-2: #4f6ef7;
+  --danger: #e5535a;
+  --border: rgba(255, 255, 255, 0.12);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 10px;
+  font-size: 15px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Desktop / wallpaper ---------- */
+
+.desktop {
+  position: fixed;
+  inset: 0 0 var(--taskbar-h) 0;
+  background:
+    radial-gradient(1100px 600px at 15% 10%, rgba(108, 140, 255, 0.28), transparent 60%),
+    radial-gradient(900px 700px at 85% 90%, rgba(180, 108, 255, 0.22), transparent 60%),
+    linear-gradient(145deg, #171a2e 0%, #10132a 45%, #1b1035 100%);
+  user-select: none;
+}
+
+/* ---------- Desktop icons ---------- */
+
+.desktop-icon {
+  position: absolute;
+  width: 88px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none; /* we handle pointer drags ourselves */
+  user-select: none;
+}
+
+.desktop-icon:active {
+  cursor: grabbing;
+}
+
+.desktop-icon.selected {
+  background: rgba(108, 140, 255, 0.18);
+  border-color: rgba(108, 140, 255, 0.55);
+}
+
+.desktop-icon:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-glyph {
+  font-size: 34px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+
+.icon-label {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+/* ---------- Windows ---------- */
+
+.windows-layer {
+  position: fixed;
+  inset: 0 0 var(--taskbar-h) 0;
+  pointer-events: none; /* only the windows themselves receive events */
+}
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.window.minimized {
+  display: none; /* minimized windows are not interactable */
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  cursor: grab; /* draggable region */
+  user-select: none;
+  touch-action: none;
+}
+
+.title-bar:active {
+  cursor: grabbing;
+}
+
+.window.focused .title-bar {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-bottom-color: rgba(0, 0, 0, 0.25);
+}
+
+.window:not(.focused) {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.window:not(.focused) .title-bar {
+  color: var(--text-dim);
+}
+
+.title-text {
+  flex: 1;
+  min-width: 0; /* allow ellipsis inside flex */
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.window-controls {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.win-btn {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.win-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.win-btn.close:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.window-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #141828;
+}
+
+/* ---------- Taskbar ---------- */
+
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--taskbar-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  background: rgba(16, 19, 34, 0.92);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  z-index: 100000; /* always above windows */
+}
+
+.taskbar-buttons {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.taskbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  padding: 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.taskbar-btn:hover {
+  background: #2f3654;
+}
+
+.taskbar-btn .tb-glyph {
+  font-size: 15px;
+}
+
+.taskbar-btn .tb-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taskbar-btn.active {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.taskbar-btn.minimized {
+  opacity: 0.55;
+}
+
+.taskbar-btn.minimized:hover {
+  opacity: 0.85;
+}
+
+.taskbar-clock {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  padding: 0 6px;
+}
+
+/* ---------- Notepad ---------- */
+
+.notepad-text {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  padding: 12px 14px;
+  background: #10131f;
+  color: var(--text);
+  border: none;
+  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ---------- Calculator ---------- */
+
+.calc {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.calc-display {
+  flex-shrink: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  background: #0c0f1a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-display.error {
+  color: #ff8080;
+}
+
+.calc-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.calc-key {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  font-size: 17px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.calc-key:hover {
+  background: #303856;
+}
+
+.calc-key:active {
+  transform: translateY(1px);
+}
+
+.calc-key.op {
+  background: #2a3050;
+  color: #aab6ff;
+}
+
+.calc-key.clear {
+  background: #4a2430;
+  color: #ff9aa0;
+}
+
+.calc-key.equals {
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-color: transparent;
+  color: #fff;
+  font-size: 20px;
+}
+
+/* explicit grid placement (see layout comment in js/apps/calculator.js) */
+.ck-c        { grid-column: 1; grid-row: 1; }
+.ck-div      { grid-column: 2; grid-row: 1; }
+.ck-mul      { grid-column: 3; grid-row: 1; }
+.ck-sub      { grid-column: 4; grid-row: 1; }
+.ck-7        { grid-column: 1; grid-row: 2; }
+.ck-8        { grid-column: 2; grid-row: 2; }
+.ck-9        { grid-column: 3; grid-row: 2; }
+.ck-add      { grid-column: 4; grid-row: 2; }
+.ck-4        { grid-column: 1; grid-row: 3; }
+.ck-5        { grid-column: 2; grid-row: 3; }
+.ck-6        { grid-column: 3; grid-row: 3; }
+.ck-equals   { grid-column: 4; grid-row: 3 / span 2; }
+.ck-1        { grid-column: 1; grid-row: 4; }
+.ck-2        { grid-column: 2; grid-row: 4; }
+.ck-3        { grid-column: 3; grid-row: 4; }
+.ck-0        { grid-column: 1 / span 2; grid-row: 5; }
+.ck-decimal  { grid-column: 3; grid-row: 5; }

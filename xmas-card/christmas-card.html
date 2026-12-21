@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Holidays!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #0b1d3a;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom,
+      #0a1833 0%,
+      #12294f 40%,
+      #1d3f6e 70%,
+      #2c5288 100%);
+    overflow: hidden;
+  }
+
+  /* ---------- Stars ---------- */
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ---------- Moon ---------- */
+  .moon {
+    position: absolute;
+    top: 8%;
+    right: 10%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffde7, #f5f0c8 60%, #e8e0a8);
+    box-shadow: 0 0 60px 25px rgba(255, 250, 205, 0.35),
+                0 0 120px 60px rgba(255, 250, 205, 0.15);
+  }
+
+  /* ---------- Snowy ground ---------- */
+  .ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 22%;
+    background: linear-gradient(to bottom, #eef4fb, #dce8f5);
+    border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+    box-shadow: 0 -8px 30px rgba(255,255,255,0.4);
+  }
+
+  /* soft snow mounds */
+  .mound {
+    position: absolute;
+    bottom: 16%;
+    background: #f4f8fd;
+    border-radius: 50%;
+    opacity: 0.9;
+  }
+
+  /* ---------- Fence ---------- */
+  .fence {
+    position: absolute;
+    bottom: 20%;
+    left: 0;
+    width: 100%;
+    height: 90px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    opacity: 0.85;
+  }
+  .picket {
+    width: 26px;
+    height: 80px;
+    background: linear-gradient(to right, #4a3b2a, #6b573f 40%, #4a3b2a);
+    border-radius: 6px 6px 0 0;
+    position: relative;
+  }
+  .picket::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    clip-path: polygon(50% 0, 100% 30%, 100% 100%, 0 100%, 0 30%);
+    border-radius: 4px 4px 0 0;
+  }
+  /* snow caps on fence */
+  .picket::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -3px;
+    width: calc(100% + 6px);
+    height: 14px;
+    background: #f8fbff;
+    border-radius: 50% 50% 40% 40%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  .fence-rail {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(to bottom, #5a4834, #3e3122);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+  }
+  .fence-rail.top { bottom: 58px; }
+  .fence-rail.bottom { bottom: 22px; }
+
+  /* ---------- Christmas Tree ---------- */
+  .tree {
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 420px;
+  }
+
+  .tier {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-style: solid;
+  }
+  .tier-1 { top: 0;    border-width: 0 60px 110px 60px;  border-color: transparent transparent #1e5631 transparent; }
+  .tier-2 { top: 80px;  border-width: 0 90px 130px 90px;  border-color: transparent transparent #1a4d2b transparent; }
+  .tier-3 { top: 175px; border-width: 0 120px 150px 120px; border-color: transparent transparent #164226 transparent; }
+  .tier-4 { top: 285px; border-width: 0 145px 140px 145px; border-color: transparent transparent #123a21 transparent; }
+
+  /* snow on tree tiers */
+  .snow-cap {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, #ffffff, #e9f1fa);
+    border-radius: 50%;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.12);
+  }
+  .snow-1 { top: 96px;  width: 100px; height: 12px; }
+  .snow-2 { top: 192px; width: 155px; height: 14px; }
+  .snow-3 { top: 300px; width: 215px; height: 16px; }
+
+  .trunk {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 46px;
+    background: linear-gradient(to right, #5a3d22, #7a5230, #5a3d22);
+    border-radius: 0 0 6px 6px;
+  }
+
+  /* star on top */
+  .star-top {
+    position: absolute;
+    top: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 44px;
+    color: #ffd700;
+    text-shadow: 0 0 18px #ffdf6b, 0 0 40px #ffb700;
+    animation: starGlow 2s ease-in-out infinite;
+    z-index: 3;
+  }
+  @keyframes starGlow {
+    0%, 100% { text-shadow: 0 0 14px #ffdf6b, 0 0 30px #ffb700; }
+    50% { text-shadow: 0 0 24px #fff3b0, 0 0 55px #ffc400; }
+  }
+
+  /* ornaments */
+  .ornament {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset -2px -2px 3px rgba(0,0,0,0.35), 0 0 6px rgba(255,255,255,0.4);
+    z-index: 2;
+  }
+  .red    { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c0392b); }
+  .gold   { background: radial-gradient(circle at 35% 30%, #ffe08a, #d4a017); }
+  .blue   { background: radial-gradient(circle at 35% 30%, #7ec8ff, #2471a3); }
+  .purple { background: radial-gradient(circle at 35% 30%, #d7a6ff, #8e44ad); }
+
+  /* twinkling lights */
+  .light {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: twinkleLight 1.6s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes twinkleLight {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* snow pile around tree base */
+  .base-snow {
+    position: absolute;
+    bottom: -44px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 60px;
+    background: radial-gradient(ellipse at center, #ffffff 0%, #eef4fb 70%, transparent 100%);
+    border-radius: 50%;
+  }
+
+  /* ---------- Falling snow canvas ---------- */
+  #snowCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ---------- Scrolling greeting ---------- */
+  .greeting-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 64px;
+    background: linear-gradient(to top, rgba(139, 0, 0, 0.95), rgba(178, 34, 34, 0.9));
+    border-top: 3px solid #ffd700;
+    overflow: hidden;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+  }
+  .greeting-text {
+    white-space: nowrap;
+    color: #fff8dc;
+    font-size: 26px;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: scrollText 22s linear infinite;
+    padding-left: 100%;
+  }
+  @keyframes scrollText {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* ---------- Title ---------- */
+  .title {
+    position: absolute;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 40px;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 0 30px rgba(255,215,0,0.3);
+    z-index: 15;
+    font-style: italic;
+  }
+  .title small {
+    display: block;
+    font-size: 18px;
+    margin-top: 6px;
+    color: #ffe9a8;
+    font-style: normal;
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <!-- stars -->
+  <div id="stars"></div>
+
+  <div class="moon"></div>
+
+  <div class="title">
+    ✨ Warm Christmas Wishes ✨
+    <small>May your holidays sparkle with joy &amp; light</small>
+  </div>
+
+  <!-- fence -->
+  <div class="fence">
+    <div class="picket"></div><div class="picket"></div><div class="picket"></div>
+    <div class="picket"></div><div class="picket"></div><div class="picket"></div>
+    <div class="picket"></div><div class="picket"></div><div class="picket"></div>
+    <div class="picket"></div><div class="picket"></div><div class="picket"></div>
+    <div class="picket"></div><div class="picket"></div><div class="picket"></div>
+    <div class="picket"></div><div class="picket"></div>
+    <div class="fence-rail top"></div>
+    <div class="fence-rail bottom"></div>
+  </div>
+
+  <!-- ground -->
+  <div class="mound" style="left: 5%;  width: 240px; height: 70px;"></div>
+  <div class="mound" style="right: 6%; width: 300px; height: 80px;"></div>
+  <div class="mound" style="left: 30%; width: 180px; height: 50px; opacity: 0.7;"></div>
+  <div class="ground"></div>
+
+  <!-- Christmas tree -->
+  <div class="tree">
+    <div class="star-top">★</div>
+    <div class="tier tier-1"></div>
+    <div class="tier tier-2"></div>
+    <div class="tier tier-3"></div>
+    <div class="tier tier-4"></div>
+
+    <div class="snow-cap snow-1"></div>
+    <div class="snow-cap snow-2"></div>
+    <div class="snow-cap snow-3"></div>
+
+    <!-- ornaments -->
+    <div class="ornament red"    style="top: 70px;  left: 148px;"></div>
+    <div class="ornament gold"   style="top: 130px; left: 120px;"></div>
+    <div class="ornament blue"   style="top: 160px; left: 185px;"></div>
+    <div class="ornament red"    style="top: 230px; left: 100px;"></div>
+    <div class="ornament purple" style="top: 250px; left: 205px;"></div>
+    <div class="ornament gold"   style="top: 320px; left: 80px;"></div>
+    <div class="ornament blue"   style="top: 340px; left: 225px;"></div>
+    <div class="ornament red"    style="top: 300px; left: 155px;"></div>
+
+    <!-- twinkling lights -->
+    <div class="light" style="top: 95px;  left: 150px; background: #fff7ae; animation-delay: 0s;"></div>
+    <div class="light" style="top: 150px; left: 135px; background: #ffb3ba; animation-delay: 0.3s;"></div>
+    <div class="light" style="top: 180px; left: 170px; background: #baffc9; animation-delay: 0.6s;"></div>
+    <div class="light" style="top: 240px; left: 115px; background: #bae1ff; animation-delay: 0.9s;"></div>
+    <div class="light" style="top: 270px; left: 195px; background: #fff7ae; animation-delay: 1.2s;"></div>
+    <div class="light" style="top: 330px; left: 100px; background: #ffb3ba; animation-delay: 0.4s;"></div>
+    <div class="light" style="top: 355px; left: 215px; background: #ffffd4; animation-delay: 0.8s;"></div>
+    <div class="light" style="top: 380px; left: 145px; background: #baffc9; animation-delay: 1.1s;"></div>
+
+    <div class="trunk"></div>
+    <div class="base-snow"></div>
+  </div>
+
+  <!-- falling snow -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- scrolling greeting -->
+  <div class="greeting-bar">
+    <div class="greeting-text">
+      🎄 Wishing you a Very Merry Christmas &amp; a Happy New Year! 🎁 May your home be filled with warmth, laughter, and love this holiday season ❄ From all of us to all of you — Happy Holidays! ⭐ 🎅
+    </div>
+  </div>
+</div>
+
+<script>
+  // ----- random stars -----
+  (function makeStars() {
+    const holder = document.getElementById('stars');
+    for (let i = 0; i < 60; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 55 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      s.style.animationDuration = (2 + Math.random() * 3) + 's';
+      holder.appendChild(s);
+    }
+  })();
+
+  // ----- falling snow -----
+  const canvas = document.getElementById('snowCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, flakes;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function makeFlake() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 3 + 1.2,          // radius
+      speed: Math.random() * 1 + 0.4,       // fall speed
+      drift: Math.random() * 0.6 - 0.3,     // side drift
+      phase: Math.random() * Math.PI * 2,   // sway phase
+      sway: Math.random() * 0.6 + 0.2       // sway amount
+    };
+  }
+
+  const COUNT = 160;
+  flakes = Array.from({ length: COUNT }, makeFlake);
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    for (const f of flakes) {
+      f.phase += 0.01;
+      f.y += f.speed;
+      f.x += f.drift + Math.sin(f.phase) * f.sway;
+
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5)    f.x = W + 5;
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+</script>
+</body>
+</html>

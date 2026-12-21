@@ -1,0 +1,7 @@
+# Keep the build context (and image) minimal.
+prompt.txt
+README.md
+compose.yaml
+Dockerfile
+.dockerignore
+.git
