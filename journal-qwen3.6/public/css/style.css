@@ -23,12 +23,14 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   height: 100vh;
+  height: 100dvh; /* dynamic viewport height: survives mobile browser chrome */
   overflow: hidden;
 }
 
 .app-container {
   display: flex;
   height: 100vh;
+  height: 100dvh;
 }
 
 /* Sidebar */
@@ -211,6 +213,31 @@ body {
 
 .btn-close:hover {
   color: var(--text-primary);
+}
+
+/* Close button in the editor header: round icon style, matching the
+   save/delete buttons so it is easy to spot. */
+.editor-header .btn-close {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--bg-primary);
+  border: 2px solid var(--accent);
+  color: var(--text-secondary);
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.editor-header .btn-close:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+  background-color: var(--bg-surface-hover);
 }
 
 .tags-filter-list {
@@ -533,6 +560,7 @@ body {
   align-items: center;
   justify-content: center;
   height: 100vh;
+  height: 100dvh;
   background-color: var(--bg-primary);
 }
 
@@ -656,6 +684,35 @@ body {
   .title-input {
     order: 3;
     width: 100%;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus (needs >= 16px) */
+  .search-bar input,
+  .title-input,
+  .form-group input {
+    font-size: 16px;
+  }
+
+  /* Comfortable touch targets (>= 44px) */
+  .btn-close {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .btn-save,
+  .btn-delete {
+    width: 44px;
+    height: 44px;
+  }
+
+  .entry-item {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .tags-filter-list {
+    max-height: 40vh;
   }
 }
 

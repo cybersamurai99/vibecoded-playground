@@ -36,9 +36,18 @@ db.exec(`
     title TEXT,
     content TEXT NOT NULL DEFAULT '',
     entry_type TEXT NOT NULL DEFAULT 'journal' CHECK(entry_type IN ('journal', 'dream')),
-    created_at DATETIME NOT NULL DEFAULT (datetime('now')),
+    created_at DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     tags TEXT NOT NULL DEFAULT '[]'
   )
+`);
+
+// One-time normalization: older rows were stored as naive UTC
+// ('YYYY-MM-DD HH:MM:SS'). Convert to ISO-8601 UTC with 'Z' so all
+// timestamps are unambiguous and sort/parse correctly.
+db.exec(`
+  UPDATE entries
+  SET created_at = replace(created_at, ' ', 'T') || 'Z'
+  WHERE length(created_at) = 19
 `);
 
 module.exports = db;

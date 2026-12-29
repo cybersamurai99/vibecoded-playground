@@ -7,9 +7,42 @@
   let activeTagFilters = [];
   let dreamFilter = false;
   let searchQuery = '';
+  let saveInFlight = false;
+  let saveQueued = false;
 
   // API base path (from EJS template)
   const apiBase = typeof SUBPATH !== 'undefined' ? SUBPATH : '';
+
+  // Escape untrusted strings before injecting into innerHTML (XSS protection)
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Parse entry timestamps. New rows are ISO-8601 UTC ("...Z"); older rows
+  // may be naive UTC ("YYYY-MM-DD HH:MM:SS") — treat those as UTC too.
+  function parseEntryDate(value) {
+    if (typeof value !== 'string') return new Date(value);
+    const normalized = value.trim().replace(' ', 'T');
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(normalized)) {
+      return new Date(normalized + 'Z');
+    }
+    return new Date(normalized);
+  }
+
+  // Consistent human-friendly formatting for datetimes
+  function formatDateTime(value) {
+    const date = parseEntryDate(value);
+    if (isNaN(date.getTime())) return String(value || '');
+    return date.toLocaleString('default', {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  }
 
   // DOM elements
   const sidebar = document.getElementById('sidebar');
@@ -86,7 +119,7 @@
   function updateActiveFiltersDisplay() {
     if (activeTagFilters.length > 0) {
       activeFilters.style.display = 'flex';
-      activeFilterTags.innerHTML = activeTagFilters.map((t) => `<span class="active-filter-tag">#${t}</span>`).join('');
+      activeFilterTags.innerHTML = activeTagFilters.map((t) => `<span class="active-filter-tag">#${escapeHtml(t)}</span>`).join('');
     } else {
       activeFilters.style.display = 'none';
     }
@@ -117,6 +150,25 @@
   closeEditorBtn.addEventListener('click', () => {
     closeEditor();
   });
+
+  // Close editor. Previously, cancelling the confirm stranded the user with
+  // no way to close; now Cancel explicitly means "discard changes".
+  async function closeEditor() {
+    if (hasChanges) {
+      const saveFirst = confirm('You have unsaved changes. OK = save and close, Cancel = discard changes.');
+      if (saveFirst) {
+        await saveEntry();
+        // If the save failed, keep the editor open so nothing is lost.
+        if (hasChanges) return;
+      }
+    }
+    currentEntry = null;
+    editor.style.display = 'none';
+    emptyState.style.display = 'flex';
+    entryList.querySelectorAll('.entry-item').forEach((item) => {
+      item.classList.remove('active');
+    });
+  }
 
   // Manual save
   saveBtn.addEventListener('click', () => {
@@ -166,7 +218,8 @@
   function renderTagsFilterList() {
     tagsFilterList.innerHTML = allTags.map((tag) => {
       const checked = activeTagFilters.includes(tag) ? 'checked' : '';
-      return `<label class="tag-checkbox"><input type="checkbox" value="${tag}" ${checked}> ${tag}</label>`;
+      const safeTag = escapeHtml(tag);
+      return `<label class="tag-checkbox"><input type="checkbox" value="${safeTag}" ${checked}> ${safeTag}</label>`;
     }).join('');
   }
 
@@ -188,7 +241,7 @@
   function renderEntryList(entries) {
     const grouped = {};
     entries.forEach((entry) => {
-      const date = new Date(entry.created_at);
+      const date = parseEntryDate(entry.created_at);
       const year = date.getFullYear();
       const month = date.toLocaleString('default', { month: 'long' });
       const key = `${year}-${month}`;
@@ -208,12 +261,14 @@
     entryList.innerHTML = sortedKeys.map((key) => {
       const group = grouped[key];
       const entriesHtml = group.entries.map((entry) => {
-        const date = new Date(entry.created_at);
+        const date = parseEntryDate(entry.created_at);
         const dateStr = date.toLocaleDateString('default', { month: 'short', day: 'numeric' });
         const timeStr = date.toLocaleTimeString('default', { hour: '2-digit', minute: '2-digit' });
         const isActive = currentEntry && currentEntry.id === entry.id ? 'active' : '';
         const dreamClass = entry.entry_type === 'dream' ? 'dream' : '';
-        const title = entry.title || '<span class="entry-item-placeholder">Untitled</span>';
+        const title = entry.title
+          ? escapeHtml(entry.title)
+          : '<span class="entry-item-placeholder">Untitled</span>';
         return `
           <div class="entry-item ${isActive} ${dreamClass}" data-id="${entry.id}">
             <div class="entry-item-datetime">${dateStr} ${timeStr}</div>
@@ -254,7 +309,7 @@
       title: '',
       content: '',
       entry_type: 'journal',
-      created_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
+      created_at: new Date().toISOString(),
       tags: [],
     };
     openEditor(currentEntry);
@@ -266,7 +321,7 @@
     editor.style.display = 'flex';
 
     titleInput.value = entry.title || '';
-    dateTimeDisplay.textContent = entry.created_at;
+    dateTimeDisplay.textContent = formatDateTime(entry.created_at);
     entryTypeToggle.checked = entry.entry_type === 'dream';
     contentArea.value = entry.content || '';
 
@@ -287,21 +342,6 @@
       sidebar.classList.add('collapsed');
       updateMobileMenuBtn();
     }
-  }
-
-  function closeEditor() {
-    if (hasChanges) {
-      if (!confirm('You have unsaved changes. Save before closing?')) {
-        return;
-      }
-      manualSave();
-    }
-    currentEntry = null;
-    editor.style.display = 'none';
-    emptyState.style.display = 'flex';
-    entryList.querySelectorAll('.entry-item').forEach((item) => {
-      item.classList.remove('active');
-    });
   }
 
   function markChanged() {
@@ -341,6 +381,13 @@
 
   async function saveEntry() {
     if (!currentEntry) return;
+    // Guard against overlapping saves (e.g. autosave firing while a manual
+    // save is still in flight).
+    if (saveInFlight) {
+      saveQueued = true;
+      return;
+    }
+    saveInFlight = true;
 
     const content = contentArea.value;
     const tags = parseTags(content);
@@ -371,6 +418,9 @@
       }
 
       const saved = await res.json();
+      if (!res.ok) {
+        throw new Error(saved.error || `Save failed with status ${res.status}`);
+      }
       currentEntry = saved;
       hasChanges = false;
       updateSaveButton();
@@ -381,6 +431,13 @@
       loadEntries();
     } catch (e) {
       console.error('Failed to save entry', e);
+    } finally {
+      saveInFlight = false;
+      // If edits happened while a save was in flight, save again.
+      if (saveQueued) {
+        saveQueued = false;
+        if (hasChanges) saveEntry();
+      }
     }
   }
 
@@ -409,10 +466,12 @@
     }
   }
 
-  // Mobile overlay
+  // Mobile overlay. It must be inserted directly after the sidebar so the
+  // `.sidebar:not(.collapsed) + .sidebar-overlay` CSS selector matches;
+  // appending it to the container put it after <main> and it never showed.
   const overlay = document.createElement('div');
   overlay.className = 'sidebar-overlay';
-  document.querySelector('.app-container').appendChild(overlay);
+  sidebar.insertAdjacentElement('afterend', overlay);
   overlay.addEventListener('click', () => {
     sidebar.classList.add('collapsed');
     updateMobileMenuBtn();

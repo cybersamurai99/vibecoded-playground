@@ -2,7 +2,8 @@ const db = require('./init');
 
 const createEntry = ({ title, content, entry_type, tags }) => {
   const stmt = db.prepare(
-    'INSERT INTO entries (title, content, entry_type, tags) VALUES (?, ?, ?, ?)'
+    `INSERT INTO entries (title, content, entry_type, tags, created_at)
+     VALUES (?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`
   );
   const result = stmt.run(title || null, content || '', entry_type || 'journal', JSON.stringify(tags || []));
   return getEntryById(result.lastInsertRowid);

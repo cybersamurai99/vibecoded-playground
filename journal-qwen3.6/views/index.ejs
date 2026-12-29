@@ -19,7 +19,7 @@
       </div>
 
       <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search entries...">
+        <input type="text" id="searchInput" placeholder="Search entries..." inputmode="search" enterkeyhint="search" autocomplete="off">
       </div>
 
       <div class="filter-controls">
@@ -88,7 +88,7 @@
 
         <div class="editor-content">
           <textarea id="contentArea" placeholder="Start writing... (use #hashtags for tags)"></textarea>
-          <span id="savedIndicator" class="saved-indicator">Saved</span>
+          <span id="savedIndicator" class="saved-indicator" role="status" aria-live="polite">Saved</span>
         </div>
       </div>
     </main>
